@@ -1,0 +1,43 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "xlnx,zynqmp";
+
+    /* Overlay providing:
+     *  - A simple UIO-mapped register block for the ISP (demo)
+     *  - An AXI DMA node for frame movement (address placeholders)
+     * Adjust base addresses to match your Vivado address map.
+     */
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            isp_regs: isp_regs@a0000000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xA0000000 0x0 0x00010000>; /* 64 KB */
+                /* In real designs add clocks/resets/interrupts as needed */
+            };
+        };
+    };
+
+    fragment@1 {
+        target-path = "/";
+        __overlay__ {
+            axi_dma_0: dma@a0010000 {
+                compatible = "xlnx,axi-dma-1.00.a";
+                reg = <0x0 0xA0010000 0x0 0x00010000>;
+                dma-channel@0 {
+                    compatible = "xlnx,axi-dma-mm2s-channel";
+                    interrupts = <0 89 4>; /* placeholder IRQ */
+                    xlnx,include-dre;
+                };
+                dma-channel@1 {
+                    compatible = "xlnx,axi-dma-s2mm-channel";
+                    interrupts = <0 90 4>; /* placeholder IRQ */
+                    xlnx,include-dre;
+                };
+            };
+        };
+    };
+};
